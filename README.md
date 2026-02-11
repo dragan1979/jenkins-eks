@@ -19,6 +19,7 @@ The application is deployed using **Helm** into a Kubernetes cluster, featuring 
 ## CI/CD Pipeline Workflow
 
 The `Jenkinsfile` defines a multi-stage pipeline that adapts based on the branch context (Feature vs. Pull Request vs. Master).
+Jenkins uses scripts in [shared library files](https://github.com/dragan1979/jenkins-shared-library)
 
 ### 1. Continuous Integration (All Branches)
 * **Dependency Management**: Securely fetches packages from a Nexus NPM registry.
