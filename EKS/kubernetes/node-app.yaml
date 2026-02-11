@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: node-app
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1        # How many extra pods can be created above the replica count
+      maxUnavailable: 0  # How many pods can be down during the process (0 = zero downtime)
+  selector:
+    matchLabels:
+      app: node-app
+  template:
+    metadata:
+      labels:
+        app: node-app
+    spec:
+      containers:
+      - name: node-app
+        image: dragan979/node-app:latest
+        resources:
+          requests:
+            cpu: "50m"      # Minimal CPU request for the pod
+            memory: "64Mi"
+          limits:
+            cpu: "200m"     # Maximum allowed
+            memory: "128Mi"
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 3000
+        env:
+        - name: NODE_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: NODE_ENV
+        # Fetch password from the Secret created by ESO
+        - name: MONGODB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mongodb-credentials
+              key: password
+        # Build the connection string using parts
+        
+        - name: MONGODB_URL
+          value: "mongodb://root:$(MONGODB_PASSWORD)@mongodb.default.svc.cluster.local:27017/node-app-db?authSource=admin&ssl=false&tls=false&directConnection=true"
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: mongodb-credentials
+              key: JWT_SECRET
+        # Healthchecks (Probes)
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 15
+          periodSeconds: 20
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 5
+          periodSeconds: 10

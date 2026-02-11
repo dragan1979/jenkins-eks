@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "node-app.fullname" . }}-config
+  labels:
+    {{- include "node-app.labels" . | nindent 4 }}
+# Pattern: mongodb://[POD_NAME].[SERVICE_NAME]:27017/[DB_NAME]
+# "mongodb://mongodb-0.mongodb:27017/node-app-db"
+data:
+  MONGODB_URL: {{ printf "mongodb://%s-mongodb-0.%s-mongodb:27017/%s" (include "node-app.fullname" .) (include "node-app.fullname" .) .Values.config.dbName | quote }}

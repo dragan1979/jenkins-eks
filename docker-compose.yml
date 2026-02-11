@@ -1,0 +1,50 @@
+services:
+  # This is the name of "tier"
+  app:
+    # Build Instructions
+    image: dragan979/node-app
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+       mongodb:
+         condition: service_healthy
+    
+    # Container Name (for easy identification)
+    container_name: node-app-container
+    
+    # Environment Variables (The Industry Standard part)
+    
+    env_file:
+      - .env
+    
+    # Networking
+    # Mapsdocke Port 3000 on laptop to Port 3000 inside the container
+    ports:
+      - "${PORT}:${PORT}"
+    
+    # Restart Policy
+    # If the app crashes, Docker brings it back up
+    restart: always
+ 
+  # MongoDB Service (for the database)
+  mongodb:
+    image: mongo
+    container_name: mongo-container
+    ports:
+      - "27017:27017"
+    volumes:
+      - db-data:/data/db 
+    healthcheck:
+      # The command to test if the DB is actually responding
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s   # How often to check
+      timeout: 5s    # How long to wait for a response
+      retries: 5     # How many times to fail before marking "unhealthy"
+      start_period: 10s # Give the DB time to boot before starting checks
+    restart: always
+
+volumes:
+  # This is the name of the volume
+ db-data:
+      

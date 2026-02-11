@@ -1,0 +1,37 @@
+replicaCount: 2
+
+image:
+  # These act as defaults if Jenkins fails to provide a value
+  repository: placeholder-repo
+  tag: latest
+  pullPolicy: IfNotPresent
+
+mongo:
+  requests:
+    cpu: "100m"      # Minimal CPU request for the pod
+    memory: "256Mi"
+  limits:
+    cpu: "500m"     # Maximum allowed
+    memory: "512Mi"
+
+nodesApp:
+  requests:
+    cpu: "50m"      # Minimal CPU request for the pod
+    memory: "64Mi"
+  limits:
+    cpu: "200m"     # Maximum allowed
+    memory: "128Mi"
+
+config:
+  dbName: "devdb"
+
+service:
+  type: LoadBalancer
+  port: 80
+  targetPort: 3000
+
+hpa:
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 50
+  enabled: true

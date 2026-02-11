@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  # The DNS name for MongoDB in K8s is: [pod-name].[service-name]
+  MONGODB_URL: "mongodb://mongodb-0.mongodb:27017/node-app-db"
+  NODE_ENV: "production"
